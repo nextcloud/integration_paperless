@@ -16,6 +16,15 @@ We would be more than excited if you would like to collaborate with us. We will 
 
 If there is a strong business case for any development of this app, we will consider your wishes for our roadmap. Please [contact your account manager](https://nextcloud.com/enterprise/) to talk about the possibilities.
 
+## Audit log
+
+With the Auditing / Logging app (`admin_audit`) enabled, these actions are written to the audit log. On Nextcloud 36 and later each entry also carries its operation id.
+
+| Operation | Logged when |
+| --- | --- |
+| `integration_paperless.account.connected` | A user saves Paperless settings with an authorization token (the server address is logged, never the token) |
+| `integration_paperless.file.exported` | A file is sent to Paperless (file id and server address) |
+
 ## Development
 
 Set `allow_local_remote_servers` to `true` (boolean) in your config.php.  

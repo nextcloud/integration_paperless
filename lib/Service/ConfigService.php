@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace OCA\Paperless\Service;
 
 use OCA\Paperless\AppInfo\Application;
+use OCA\Paperless\AuditLog\Operation;
 use OCA\Paperless\Model\Config;
 use OCP\Config\IUserConfig;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\PreConditionNotMetException;
 
 class ConfigService {
@@ -14,6 +16,7 @@ class ConfigService {
 	public function __construct(
 		private IUserConfig $userConfig,
 		private string $userId,
+		private IEventDispatcher $eventDispatcher,
 	) {
 	}
 
@@ -24,6 +27,12 @@ class ConfigService {
 		$serialized = $config->jsonSerialize();
 		foreach ($serialized as $key => $value) {
 			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $value);
+		}
+		if ($config->token !== '') {
+			$this->eventDispatcher->dispatchTyped(Operation::AccountConnected->event(
+				'Paperless account of user %s was connected to %s',
+				['userId' => $this->userId, 'paperlessUrl' => $config->url],
+			));
 		}
 	}
 
