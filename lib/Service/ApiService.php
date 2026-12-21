@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace OCA\Paperless\Service;
 
 use Exception;
+use OCA\Paperless\AuditLog\Operation;
 use OCA\Paperless\Model\Config;
 use OCP\AppFramework\OCS\OCSBadRequestException;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
@@ -23,6 +25,7 @@ class ApiService {
 		private IRootFolder $root,
 		ConfigService $configService,
 		IClientService $clientService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		$this->client = $clientService->newClient();
 		$this->config = $configService->getConfig();
@@ -70,5 +73,9 @@ class ApiService {
 				],
 			],
 		);
+		$this->eventDispatcher->dispatchTyped(Operation::FileExported->event(
+			'File %s was sent to Paperless at %s',
+			['fileId' => $fileId, 'paperlessUrl' => $this->config->url],
+		));
 	}
 }
