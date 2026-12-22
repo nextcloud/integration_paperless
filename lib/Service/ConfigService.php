@@ -15,7 +15,7 @@ class ConfigService {
 	/** @psalm-suppress PossiblyUnusedMethod */
 	public function __construct(
 		private IUserConfig $userConfig,
-		private string $userId,
+		private ?string $userId,
 		private IEventDispatcher $eventDispatcher,
 	) {
 	}
@@ -24,6 +24,9 @@ class ConfigService {
 	 * @throws PreConditionNotMetException
 	 */
 	public function setConfig(Config $config): void {
+		if ($this->userId === null) {
+			return;
+		}
 		$serialized = $config->jsonSerialize();
 		foreach ($serialized as $key => $value) {
 			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $value);
@@ -44,6 +47,9 @@ class ConfigService {
 	}
 
 	private function getConfigValue(string $key): string {
+		if ($this->userId === null) {
+			return '';
+		}
 		return $this->userConfig->getValueString($this->userId, Application::APP_ID, $key);
 	}
 }
