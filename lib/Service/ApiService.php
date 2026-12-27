@@ -71,6 +71,9 @@ class ApiService {
 						'contents' => $file->getName(),
 					],
 				],
+				'nextcloud' => [
+					'allow_local_address' => true,
+				],
 			],
 		);
 		$this->eventDispatcher->dispatchTyped(Operation::FileExported->event(
